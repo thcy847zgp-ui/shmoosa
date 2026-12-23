@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سما شموصة</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #fff;
+      background: linear-gradient(180deg, #0b0b1a 0%, #1d1642 48%, #4d2658 100%);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(15, 13, 35, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+
+    .moon {
+      font-size: 56px;
+      margin: 10px 0 18px;
+      filter: drop-shadow(0 0 14px rgba(247, 198, 92, 0.55));
+    }
+
+    h1, h2 {
+      margin: 0 0 10px;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.7;
+      color: #f3ecff;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      margin: 18px 0 14px;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #f2be54;
+      color: #1c1528;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .error {
+      color: #ff9aa2;
+      font-size: 14px;
+      min-height: 22px;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .counter {
+      font-size: 14px;
+      opacity: 0.85;
+      margin-bottom: 14px;
+    }
+
+    .heart-sky {
+      position: relative;
+      width: 270px;
+      height: 240px;
+      margin: 8px auto 18px;
+    }
+
+    .star-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      padding: 4px;
+      font-size: 28px;
+      color: rgba(255, 255, 255, 0.28);
+      text-shadow: none;
+    }
+
+    .star-btn.lit {
+      color: #ffd166;
+      text-shadow: 0 0 14px rgba(255, 209, 102, 0.9);
+    }
+
+    .message-box {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 17px;
+      margin-bottom: 16px;
+    }
+
+    .choices {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .final-msg {
+      margin-top: 18px;
+      font-size: 22px;
+      color: #ffd166;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="lockScreen">
+    <h2>في سما معمولة لينا أنا وشموصة</h2>
+    <div class="moon">🌙</div>
+    <input id="passInput" type="password" inputmode="numeric" placeholder="الباسورد" />
+    <button id="unlockBtn">افتح السما</button>
+    <div class="error" id="errorMsg"></div>
+  </div>
+
+  <div class="card hidden" id="skyScreen">
+    <h2>نوّر نجومنا يا شموصة</h2>
+    <div class="counter" id="counterText">0 من 10</div>
+
+    <div class="heart-sky" id="heartSky"></div>
+
+    <div class="message-box" id="messageBox">اضغطي على النجوم بالترتيب لتنوير القلب ✨</div>
+
+    <div id="questionBox" class="hidden">
+      <p>ولو الزمن رجع، هختارك تاني</p>
+      <p style="margin-top: 8px; font-size: 19px; font-weight: 700;">من بين كل النجوم، اخترتك إنتِ يا شموصة ❤️</p>
+      <p style="margin-top: 10px;">سنة 2027 لينا سوا؟</p>
+      <div class="choices">
+        <button onclick="finishSky()">أكيد</button>
+        <button onclick="finishSky()">طبعًا</button>
+      </div>
+    </div>
+
+    <div id="finalBox" class="hidden">
+      <p>ولو الزمن رجع، هختارك تاني</p>
+      <div class="final-msg">كل سنة وإحنا سوا يا شموصة ❤️</div>
+    </div>
+  </div>
+
+  <script>
+    const PASSCODE = "2027";
+
+    const starsData = [
+      { x: 50, y: 20, msg: "أول مرة اتكلمنا، ماكنتش أعرف إنك هتبقى يومي كله" },
+      { x: 68, y: 12, msg: "ضحكتك بتصلّح أي يوم وحش" },
+      { x: 84, y: 24, msg: "بحب إنك فاكر تفاصيلِي الصغيرة" },
+      { x: 90, y: 46, msg: "حتى سكوتنا سوا حلو" },
+      { x: 78, y: 68, msg: "إنتِ أول حد عايز أحكيله يا شموصة" },
+      { x: 50, y: 90, msg: "معاك بحس إني في بيتي" },
+      { x: 22, y: 68, msg: "خناقاتنا بتخلص، وإحنا لأ" },
+      { x: 10, y: 46, msg: "لسه بفرح لما اسمك يظهر على موبايلي" },
+      { x: 16, y: 24, msg: "عايز أعمل معاك ذكريات أكتر" },
+      { x: 32, y: 12, msg: "ولو الزمن رجع، هختارك تاني" }
+    ];
+
+    const litSet = new Set();
+
+    const lockScreen = document.getElementById("lockScreen");
+    const skyScreen = document.getElementById("skyScreen");
+    const passInput = document.getElementById("passInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const heartSky = document.getElementById("heartSky");
+    const counterText = document.getElementById("counterText");
+    const messageBox = document.getElementById("messageBox");
+    const questionBox = document.getElementById("questionBox");
+    const finalBox = document.getElementById("finalBox");
+
+    function unlock() {
+      if (passInput.value.trim() === PASSCODE) {
+        lockScreen.classList.add("hidden");
+        skyScreen.classList.remove("hidden");
+        renderStars();
+      } else {
+        errorMsg.textContent = "الباسورد غلط، جرّب 2027";
+      }
+    }
+
+    function renderStars() {
+      heartSky.innerHTML = "";
+      starsData.forEach((star, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "star-btn";
+        btn.textContent = "★";
+        btn.style.left = `${star.x}%`;
+        btn.style.top = `${star.y}%`;
+        btn.title = `نجمة ${idx + 1}`;
+        btn.onclick = () => lightStar(idx, btn);
+        heartSky.appendChild(btn);
+      });
+    }
+
+    function lightStar(idx, btn) {
+      btn.classList.add("lit");
+      litSet.add(idx);
+      counterText.textContent = `${litSet.size} من ${starsData.length}`;
+      messageBox.textContent = starsData[idx].msg;
+
+      if (litSet.size === starsData.length) {
+        questionBox.classList.remove("hidden");
+      }
+    }
+
+    function finishSky() {
+      questionBox.classList.add("hidden");
+      finalBox.classList.remove("hidden");
+      counterText.textContent = "10 من 10";
+    }
+
+    unlockBtn.addEventListener("click", unlock);
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlock();
+    });
+  </script>
+</body>
+</html>
